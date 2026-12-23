@@ -58,7 +58,8 @@ export default function verificationVentes(): AstroIntegration {
           if (p.length) arreter(p);
         } else {
           for (const f of await fichiersHtml(racine)) {
-            if ((await readFile(f, 'utf-8')).includes('buy.stripe.com'))
+            // buy. pour un paiement, book. pour une réservation, donate. pour un don.
+            if (/(buy|book|donate)\.stripe\.com/.test(await readFile(f, 'utf-8')))
               throw new Error(`Ventes fermées, mais un lien de paiement Stripe apparaît dans ${f}.`);
           }
         }

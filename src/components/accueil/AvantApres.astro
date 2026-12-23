@@ -1,0 +1,39 @@
+---
+/**
+ * Avant/après de CV. Rien ne s'affiche tant que la section n'est pas active
+ * et que les deux images et leurs descriptions ne sont pas renseignées.
+ */
+import { avantApres as a } from '../../config/reglages';
+
+const visible = a.active && a.avant && a.apres && a.descriptionAvant && a.descriptionApres;
+---
+
+{
+  visible && (
+    <section class="avap" aria-labelledby="avap-titre">
+      <div class="conteneur">
+        <h2 id="avap-titre" class="titre-section rv">{a.titre || 'Avant / après'}</h2>
+        <div class="grille">
+          <figure class="rv">
+            <img src={a.avant} alt={a.descriptionAvant} loading="lazy" decoding="async" />
+            <figcaption>Avant</figcaption>
+          </figure>
+          <figure class="rv">
+            <img src={a.apres} alt={a.descriptionApres} loading="lazy" decoding="async" />
+            <figcaption>Après</figcaption>
+          </figure>
+        </div>
+        {a.legende && <p class="legende">{a.legende}</p>}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .avap { background: var(--pale); padding-block: clamp(60px, 7vw, 104px); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 36px; }
+  figure { margin: 0; background: #fff; border: 1px solid var(--ligne); border-radius: 20px; padding: 16px; }
+  img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  figcaption { margin-top: 12px; font-weight: 600; }
+  .legende { margin: 24px 0 0; color: var(--gris); font-size: 17px; line-height: 1.55; max-width: 640px; }
+</style>

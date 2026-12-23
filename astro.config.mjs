@@ -10,6 +10,8 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Garde les espaces entre les textes et les liens (sinon des mots se collent).
+  compressHTML: false,
   integrations: [
     verificationVentes(),
     sitemap({

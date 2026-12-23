@@ -186,3 +186,16 @@ html.lancement .sauf-lancement {
     transition: none;
   }
 }
+
+/* Impression (Imprimer → Enregistrer en PDF) : seulement le contenu de la page. */
+@media print {
+  header.hd, footer.pied, .bd { display: none !important; }
+  html, body { background: #fff !important; }
+  section.entete { background: #fff !important; padding: 0 0 8mm !important; }
+  section.entete, section.entete * { color: var(--encre) !important; }
+  .manquant { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, .encadre { break-inside: avoid; }
+  #formulaire { break-before: page; }
+  a { color: inherit !important; }
+}

@@ -79,7 +79,7 @@ export const dates = {
  * 4. Liens de paiement Stripe (Payment Links)
  *
  *  Colle chaque lien entre les apostrophes, tel que Stripe te le donne
- *  (il commence par https://buy.stripe.com/). Les étapes sont dans
+ *  (il commence par https://buy.stripe.com/ ou https://book.stripe.com/). Les étapes sont dans
  *  GUIDE-REGLAGES.md. Les liens ne servent que si `ventesOuvertes` vaut true.
  * ------------------------------------------------------------------------- */
 export const liensStripe = {
@@ -278,12 +278,19 @@ export const temoignages: Temoignage[] = [
 
 /**
  * Avant/après de CV : désactivé tant que tu n'as pas les images.
- * Mets `active: true` et ajoute les images dans public/avant-apres/.
+ * Ajoute les deux images dans public/avant-apres/, remplis les champs,
+ * puis mets `active: true`. La section s'affiche après « On place tes forces ».
  */
 export const avantApres = {
   active: false,
+  titre: '',
+  /** ex. '/avant-apres/avant.webp' */
   avant: '',
+  /** ex. '/avant-apres/apres.webp' */
   apres: '',
+  /** Description des images pour les lecteurs d'écran (obligatoire). */
+  descriptionAvant: '',
+  descriptionApres: '',
   legende: '',
 };
 
