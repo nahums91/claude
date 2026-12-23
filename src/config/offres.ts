@@ -56,11 +56,11 @@ const parcours = [
         ],
         miseEnAvant: false,
         reservation: {
-          type: 'stripe',
-          libelle: 'Commander',
-          // Lien de paiement Stripe. Après paiement, Stripe redirige vers
-          // /commande où la personne envoie ses documents.
-          lien: 'https://buy.stripe.com/4gM3cu7hc3Cc0Qje6j43S0d',
+          // Paiement Stripe retiré tant que les CGV sont incomplètes :
+          // la commande passe par le formulaire de demande.
+          type: 'demande',
+          libelle: 'Faire une demande',
+          lien: '/demande?formule=pret',
         },
       },
       {
