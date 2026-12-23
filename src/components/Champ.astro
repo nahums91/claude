@@ -1,0 +1,13 @@
+---
+/**
+ * Champ légal : affiche la valeur de la configuration, ou un champ entre
+ * crochets surligné tant qu'elle est vide.
+ */
+interface Props {
+  valeur: string;
+  libelle: string;
+}
+const { valeur, libelle } = Astro.props;
+---
+
+{valeur.trim() ? <Fragment set:text={valeur} /> : <strong class="manquant">[{libelle}]</strong>}

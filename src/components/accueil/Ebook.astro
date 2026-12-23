@@ -1,83 +1,195 @@
 ---
-/**
- * Section e-book (en autonomie) : couverture, contenu, prix et lien d'achat externe.
- * Tant qu'il n'y a pas de couverture (offres.ebook.couverture vide), une
- * couverture stylisée est dessinée en CSS à partir du titre.
- */
-import Bouton from '../Bouton.astro';
-import Icon from '../Icon.astro';
-import { offres, formaterPrix } from '../../config/offres';
-import { site } from '../../config/site';
-import { estProvisoire } from '../../config/contenus';
+/** E-book « Dans l'esprit du recruteur » : 14 € jusqu'au 31 décembre, puis 24 €. */
+import { Image } from 'astro:assets';
+import couverture from '../../assets/ebook-couverture.webp';
+import page9 from '../../assets/ebook-page-9.webp';
+import page30 from '../../assets/ebook-page-30.webp';
+import Fleche from '../Fleche.astro';
+import Prix from '../Prix.astro';
+import { ebook, dates } from '../../config/reglages';
+import { boutons, attributsBouton } from '../../lib/commandes';
 
-const e = offres.ebook;
-
-interface Props {
-  numero: string;
-}
-const { numero } = Astro.props;
-// Tant que le lien d'achat n'est pas renseigné, on affiche « Bientôt disponible »
-const disponible = !estProvisoire(e.lien);
+const b = boutons.ebook();
+const tailles = { widths: [320, 640], sizes: '(max-width: 520px) 62vw, 290px' };
 ---
 
-<section id="ebook" class="section conteneur" aria-labelledby="titre-ebook">
-  <div class="fond-sombre relative isolate grid items-center gap-12 overflow-hidden rounded-[2rem] bg-sombre p-6 text-creme sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:p-16">
-    <!-- Couverture -->
-    <div class="mx-auto w-full max-w-[17rem]" data-reveal>
-      {
-        e.couverture ? (
-          <img
-            src={e.couverture}
-            alt={`Couverture de l’e-book ${e.titre}`}
-            width="600"
-            height="800"
-            loading="lazy"
-            class="w-full rounded-xl shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]"
-          />
-        ) : (
-          <div
-            class="flex aspect-[3/4] -rotate-3 flex-col justify-between rounded-xl border-l-[10px] border-primaire bg-fond p-6 text-encre shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] transition-transform duration-500 ease-(--ease-douce) hover:rotate-0"
-            aria-hidden="true"
-          >
-            <span class="inline-flex size-10 items-center justify-center rounded-full bg-accent text-encre"><Icon nom="livre" class="size-5" /></span>
-            <div>
-              <p class="font-titre text-2xl leading-tight font-bold tracking-[-0.03em]">{e.titre}</p>
-              <p class="mono mt-4 text-[0.625rem] text-gris">{site.nom}</p>
-            </div>
-          </div>
-        )
-      }
+<section id="ebook" class="ebook">
+  <div class="conteneur interieur">
+    <div class="lv">
+      <Image class="l2" src={page9} alt="" loading="lazy" {...tailles} />
+      <Image class="l3" src={page30} alt="" loading="lazy" {...tailles} />
+      <Image class="l1" src={couverture} alt={`Couverture de l’e-book ${ebook.titre}`} loading="lazy" {...tailles} />
     </div>
-
-    <!-- Contenu -->
-    <div data-reveal style="--delai: 120ms">
-      <p class="surtitre"><span>{numero}</span> En autonomie</p>
-      <h2 id="titre-ebook" class="mt-5 text-[2.25rem] md:text-5xl">{e.titre}</h2>
-      <p class="mt-4 text-lg text-sombre-doux">{e.sousTitre}</p>
-
-      <ul class="mt-8 space-y-3">
+    <div class="texte">
+      <h2 class="titre-section">Ce que le recruteur ne te dira jamais</h2>
+      <p class="intro">
+        Comment il lit, ce qui le fait douter et ce qui lui donne envie de te rencontrer. Tout est dans mon <span class="nw"
+          >e-book</span
+        >, {ebook.titre}.
+      </p>
+      <ul>
         {
-          e.points.map((point) => (
-            <li class="flex gap-3">
-              <span class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-encre">
-                <Icon nom="check" class="size-3.5" />
-              </span>
-              {point}
+          ebook.points.map((p) => (
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1426" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{p}</span>
             </li>
           ))
         }
       </ul>
-
-      <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <p class="font-titre text-5xl font-bold tracking-[-0.04em]">{formaterPrix(e.prix)}</p>
-        {
-          disponible ? (
-            <Bouton href={e.lien} variante="inverse" fleche evenement="ebook-achat">Acheter l’e-book</Bouton>
-          ) : (
-            <span class="mono inline-flex min-h-12 items-center rounded-bouton border border-creme/30 px-5 text-sombre-doux">Bientôt disponible</span>
-          )
-        }
+      <div class="achat">
+        <strong class="prix"><Prix normal={ebook.prix} lancement={ebook.prixLancement} periode="lancement" /></strong>
+        <a class="bt bt-sombre" {...attributsBouton(b)}>{b.libelle}<Fleche /></a>
       </div>
+      <p class="pages">
+        PDF de {ebook.pages} pages<span class="si-lancement">. Prix de lancement, {ebook.prix}&nbsp;€ à partir du {
+          dates.apresLancementEbookTexte
+        }.</span>
+      </p>
+      <p class="offert si-offre">
+        <strong>Offert avec n’importe quelle offre</strong> jusqu’au {dates.finOffreTexte}. <a href="#formules">Voir les offres</a>
+      </p>
     </div>
   </div>
 </section>
+
+<style>
+  .ebook {
+    background: var(--menthe);
+    overflow: clip;
+  }
+  .interieur {
+    padding-top: var(--marge-section);
+    padding-bottom: var(--marge-section);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px clamp(48px, 7vw, 100px);
+  }
+  .lv {
+    position: relative;
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 470px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+  }
+  .lv :global(img) {
+    display: block;
+    width: 62%;
+    height: auto;
+    aspect-ratio: 640 / 1000;
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(11, 20, 38, 0.22);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .lv :global(.l1) {
+    position: relative;
+  }
+  .lv :global(.l2),
+  .lv :global(.l3) {
+    position: absolute;
+    top: 0;
+  }
+  .lv :global(.l2) {
+    transform: translateX(-27%) rotate(-8deg) scale(0.94);
+  }
+  .lv :global(.l3) {
+    transform: translateX(27%) rotate(8deg) scale(0.94);
+  }
+  .lv:hover :global(.l2) {
+    transform: translateX(-36%) rotate(-11deg) scale(0.94);
+  }
+  .lv:hover :global(.l3) {
+    transform: translateX(36%) rotate(11deg) scale(0.94);
+  }
+  .texte {
+    flex: 1.15 1 330px;
+    min-width: 0;
+  }
+  .intro {
+    margin: 22px 0 0;
+    max-width: 500px;
+    font-size: 20px;
+    line-height: 1.55;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+  ul {
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  li {
+    display: flex;
+    gap: 12px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  li svg {
+    flex: none;
+    margin-top: 3px;
+  }
+  .achat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 26px;
+    margin-top: 34px;
+  }
+  .prix {
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .pages {
+    margin: 18px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .offert {
+    margin: 22px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(11, 20, 38, 0.25);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .offert strong,
+  .offert a {
+    font-weight: 600;
+  }
+  .offert a:hover {
+    color: var(--encre);
+  }
+  @keyframes l {
+    from {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .lv {
+        view-timeline: --lv block;
+      }
+      .lv :global(.l2),
+      .lv :global(.l3) {
+        animation: l linear backwards;
+        animation-timeline: --lv;
+        animation-range: entry 40% cover 45%;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lv :global(img) {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+/** Questions fréquentes (liste vide dans la configuration = section masquée). */
+import { questions } from '../../config/reglages';
+---
+
+{
+  questions.length > 0 && (
+    <section id="questions" class="questions">
+      <div class="conteneur interieur">
+        <h2 class="rv titre-section">Questions fréquentes</h2>
+        <div class="liste">
+          {questions.map((q, i) => (
+            <details class="fq" open={i === 0}>
+              <summary>
+                {q.question}
+                <svg class="pl" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 3v14M3 10h14" stroke="#2453F0" stroke-width="2" />
+                </svg>
+              </summary>
+              <p>{q.reponse}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .questions {
+    background: var(--pale);
+  }
+  .interieur {
+    padding-top: var(--marge-section);
+    padding-bottom: var(--marge-section);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px clamp(40px, 6vw, 90px);
+  }
+  h2 {
+    flex: 1 1 260px;
+  }
+  .liste {
+    flex: 2 1 330px;
+    min-width: 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+  details {
+    border-top: 1px solid var(--ligne);
+  }
+  summary {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0;
+    font-size: 19px;
+    line-height: 1.4;
+    font-weight: 600;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .pl {
+    flex: none;
+    transition: transform 0.3s;
+  }
+  .fq[open] .pl {
+    transform: rotate(45deg);
+  }
+  p {
+    margin: 0;
+    padding: 0 40px 24px 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--gris);
+  }
+  @media (max-width: 480px) {
+    p {
+      padding-right: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl {
+      transition: none;
+    }
+  }
+</style>

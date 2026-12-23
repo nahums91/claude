@@ -11,15 +11,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.8",
-    "tailwindcss": "^4.3.3"
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/courier-prime": "^5.3.1",
+    "astro": "^7.3.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@netlify/functions": "^7.1.1",
     "typescript": "^6.0.3"
   }
 }

@@ -1,0 +1,25 @@
+---
+/**
+ * Page affichée après le paiement d'Essentiel ou de la Refonte du CV
+ * (redirection réglée dans Stripe). Non indexée, absente du plan du site.
+ */
+import PageTexte from '../layouts/PageTexte.astro';
+import { contact } from '../config/reglages';
+const e = contact.email;
+---
+
+<PageTexte titre="Merci, ta commande est confirmée" description="Confirmation de commande Nahum.Apc." noindex>
+  <p>Tu vas recevoir un email de confirmation. Pour que je commence, envoie-moi tes documents par email.</p>
+
+  <h2>Quoi envoyer</h2>
+  <ul>
+    <li>ton CV actuel ;</li>
+    <li>ta lettre de motivation, si tu en as une ;</li>
+    <li>le lien de ton profil LinkedIn ;</li>
+    <li>les offres que tu vises (liens ou copies des annonces).</li>
+  </ul>
+
+  <h2>À quelle adresse</h2>
+  <p><a href={`mailto:${e}?subject=${encodeURIComponent('Mes documents')}`}>{e}</a>, avec l’email utilisé pour ta commande.</p>
+  <p>Les délais de livraison courent à partir de la réception de tous tes documents.</p>
+</PageTexte>

@@ -1,0 +1,224 @@
+---
+/**
+ * Rétractation : ouverte par le lien « Renoncer au contrat ici » (pied de page).
+ * 1. Le client saisit son nom, son email, l'offre ou le numéro de commande.
+ * 2. Il vérifie, puis clique sur « Confirmer la rétractation ».
+ * 3. La fonction Netlify envoie l'accusé de réception (copie à Nahum).
+ * Si l'envoi échoue : message d'erreur et adresse email, jamais de faux succès.
+ */
+import PageTexte from '../layouts/PageTexte.astro';
+import { contact } from '../config/reglages';
+---
+
+<PageTexte
+  titre="Renoncer au contrat"
+  description="Exercer ton droit de rétractation auprès de Nahum.Apc."
+  noindex
+  chapeau="Tu as 14 jours à compter de la commande pour te rétracter, sans motif."
+>
+  <form class="formulaire" method="post" action="/api/retractation" data-formulaire novalidate>
+    <div data-etape="saisie">
+      <p>Remplis ces trois champs. Tu pourras vérifier ta demande avant de l’envoyer.</p>
+      <label>
+        <span>Nom et prénom</span>
+        <input name="nom" type="text" autocomplete="name" required maxlength="120" />
+      </label>
+      <label>
+        <span>Email utilisé pour la commande</span>
+        <input name="email" type="email" autocomplete="email" required maxlength="200" />
+      </label>
+      <label>
+        <span>Offre commandée ou numéro de commande</span>
+        <input name="offre" type="text" required maxlength="300" />
+      </label>
+      <p class="piege" aria-hidden="true">
+        <label>Ne pas remplir <input name="site" type="text" tabindex="-1" autocomplete="off" /></label>
+      </p>
+      <p class="erreur" data-erreur-saisie role="alert" hidden></p>
+      <noscript><p>Ta demande sera envoyée dès que tu cliques sur le bouton.</p></noscript>
+      <button class="bt" type="submit" data-verifier>Vérifier ma demande</button>
+    </div>
+
+    <div data-etape="verification" hidden>
+      <h2>Vérifie ta demande</h2>
+      <dl class="recap">
+        <div><dt>Nom</dt><dd data-recap="nom"></dd></div>
+        <div><dt>Email</dt><dd data-recap="email"></dd></div>
+        <div><dt>Offre ou numéro de commande</dt><dd data-recap="offre"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="bt" type="button" data-confirmer>Confirmer la rétractation</button>
+        <button class="secondaire" type="button" data-modifier>Modifier</button>
+      </div>
+      <p class="erreur" data-erreur-envoi role="alert" hidden>
+        L’envoi a échoué : ta demande n’a pas été transmise. Réessaie dans quelques minutes, ou écris directement à
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+      </p>
+    </div>
+
+    <div data-etape="envoye" hidden tabindex="-1">
+      <h2>Demande envoyée</h2>
+      <p>
+        Ta demande de rétractation a été transmise le <strong data-quand></strong> (heure de Paris). Un accusé de réception
+        vient de t’être envoyé par email, avec le contenu de ta demande.
+      </p>
+    </div>
+  </form>
+
+  <h2>Autre solution</h2>
+  <p>
+    Tu peux aussi envoyer le <a href="/cgv#formulaire">formulaire de rétractation</a> ou toute déclaration claire à
+    <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+  </p>
+</PageTexte>
+
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-formulaire]')!;
+  const etape = (n: string) => f.querySelector<HTMLElement>(`[data-etape="${n}"]`)!;
+  const afficher = (n: string) =>
+    ['saisie', 'verification', 'envoye'].forEach((e) => (etape(e).hidden = e !== n));
+  const valeur = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
+  const erreurSaisie = f.querySelector<HTMLElement>('[data-erreur-saisie]')!;
+  const erreurEnvoi = f.querySelector<HTMLElement>('[data-erreur-envoi]')!;
+  const confirmer = f.querySelector<HTMLButtonElement>('[data-confirmer]')!;
+
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const manque = ['nom', 'email', 'offre'].filter((n) => !valeur(n));
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur('email'));
+    if (manque.length || !emailOk) {
+      erreurSaisie.textContent = 'Merci de renseigner ton nom, un email valide et l’offre ou le numéro de commande.';
+      erreurSaisie.hidden = false;
+      return;
+    }
+    erreurSaisie.hidden = true;
+    ['nom', 'email', 'offre'].forEach((n) => (f.querySelector(`[data-recap="${n}"]`)!.textContent = valeur(n)));
+    afficher('verification');
+    confirmer.focus();
+  });
+
+  f.querySelector('[data-modifier]')!.addEventListener('click', () => {
+    afficher('saisie');
+    (f.elements.namedItem('nom') as HTMLInputElement).focus();
+  });
+
+  confirmer.addEventListener('click', async () => {
+    confirmer.disabled = true;
+    confirmer.textContent = 'Envoi en cours…';
+    erreurEnvoi.hidden = true;
+    try {
+      const r = await fetch(f.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ nom: valeur('nom'), email: valeur('email'), offre: valeur('offre'), site: valeur('site') }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error();
+      f.querySelector('[data-quand]')!.textContent = j.quand;
+      afficher('envoye');
+      etape('envoye').focus();
+    } catch {
+      erreurEnvoi.hidden = false;
+      erreurEnvoi.focus();
+    } finally {
+      confirmer.disabled = false;
+      confirmer.textContent = 'Confirmer la rétractation';
+    }
+  });
+</script>
+
+<style>
+  .formulaire {
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+  label {
+    display: block;
+    margin: 0 0 18px;
+  }
+  label span {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--encre);
+  }
+  input {
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 14px;
+    border: 1px solid #9aa6b8;
+    border-radius: 10px;
+    font: inherit;
+    color: var(--encre);
+    background: #fff;
+  }
+  input:focus-visible {
+    outline: 3px solid var(--bleu-clair);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .piege {
+    position: absolute;
+    left: -9999px;
+  }
+  .recap {
+    margin: 0 0 24px;
+    border-top: 1px solid var(--ligne);
+  }
+  .recap div {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+  dt {
+    font-size: 15px;
+    color: var(--gris);
+  }
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    color: var(--encre);
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .bt {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .bt:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .secondaire {
+    min-height: 54px;
+    padding: 0 22px;
+    border: 1px solid var(--encre);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--encre);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .erreur {
+    margin: 18px 0 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #fde8e8;
+    color: #8a1c1c;
+    font-weight: 600;
+  }
+  .erreur[hidden],
+  [data-etape][hidden] {
+    display: none;
+  }
+  [data-etape='envoye'] {
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: #e4f4ef;
+  }
+</style>

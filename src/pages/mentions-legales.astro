@@ -1,45 +1,38 @@
 ---
-/**
- * Mentions légales (obligatoires : loi pour la confiance dans l'économie
- * numérique, art. 6). Les informations viennent de src/config/site.ts.
- */
+/** Mentions légales, reprises de textes-legaux.md. Identité : src/config/reglages.ts. */
 import PageTexte from '../layouts/PageTexte.astro';
-import { site, SITE_URL } from '../config/site';
-
-const l = site.legal;
+import Champ from '../components/Champ.astro';
+import { identite, contact, hebergeur } from '../config/reglages';
 ---
 
-<PageTexte titre="Mentions légales" description={`Mentions légales du site ${site.nom} : éditeur, hébergeur, propriété intellectuelle.`}>
+<PageTexte titre="Mentions légales" description="Mentions légales du site Nahum.Apc : éditeur, hébergeur, propriété intellectuelle.">
   <h2>Éditeur du site</h2>
-  <p>
-    Le site <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a> est édité par :
-  </p>
-  <ul>
-    <li>{l.nomComplet}, {l.statut}</li>
-    <li>Nom commercial : {site.nom}</li>
-    <li>SIRET : {l.siret}</li>
-    <li>Adresse : {l.adresse}</li>
-    <li>E-mail : <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
-    <li>{l.mentionTva}</li>
-  </ul>
-  <p>Directeur de la publication : {l.nomComplet}.</p>
+  <div class="tableau">
+    <table>
+      <thead><tr><th scope="col">Information</th><th scope="col">Valeur</th></tr></thead>
+      <tbody>
+        <tr><td>Nom</td><td>{identite.nom}, {identite.statut}</td></tr>
+        <tr><td>Nom commercial</td><td>{identite.nomCommercial}</td></tr>
+        <tr><td>SIRET</td><td>{identite.siret}</td></tr>
+        <tr><td>Adresse</td><td><Champ valeur={identite.adresse} libelle="ADRESSE DE DOMICILIATION" /></td></tr>
+        <tr><td>Email</td><td><a href={`mailto:${contact.email}`}>{contact.email}</a></td></tr>
+        <tr><td>Téléphone</td><td><Champ valeur={identite.telephone} libelle="TÉLÉPHONE" /></td></tr>
+        <tr><td>TVA</td><td>{identite.tva}</td></tr>
+        <tr><td>Directeur de la publication</td><td>{identite.directeurPublication}</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-  <h2>Hébergement</h2>
-  <p>
-    Le site est hébergé par {l.hebergeur.nom}, {l.hebergeur.adresse} (<a href={l.hebergeur.site}>{l.hebergeur.site.replace('https://', '')}</a>).
-  </p>
+  <h2>Hébergeur</h2>
+  <p>{hebergeur.texte}, <Champ valeur={hebergeur.telephone} libelle="TÉLÉPHONE DE NETLIFY" />.</p>
 
   <h2>Propriété intellectuelle</h2>
   <p>
-    L’ensemble des contenus du site (textes, visuels, logo, e-book) est la propriété de {l.nomComplet}, sauf mention
-    contraire. Toute reproduction, totale ou partielle, sans autorisation écrite préalable est interdite.
+    Les textes, photos, logo et e-book du site appartiennent à {identite.nom}, sauf mention contraire. Leur reproduction demande
+    son accord écrit. Les noms d’entreprises cités appartiennent à leurs propriétaires : ils indiquent où des élèves accompagnés
+    ont signé, sans partenariat avec ces entreprises.
   </p>
 
-  <h2>Données personnelles</h2>
-  <p>
-    Le traitement des données personnelles est détaillé dans la <a href="/confidentialite">politique de confidentialité</a>.
-  </p>
-
-  <h2>Contact</h2>
-  <p>Pour toute question : <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+  <h2>Médiation de la consommation</h2>
+  <p><strong><Champ valeur={identite.mediateur} libelle="NOM, ADRESSE ET SITE DU MÉDIATEUR" /></strong></p>
 </PageTexte>

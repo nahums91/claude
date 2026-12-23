@@ -1,26 +1,129 @@
 ---
-/**
- * Gabarit des pages de texte long : mentions légales, CGV, confidentialité.
- * En-tête sombre (comme les autres pages intérieures), puis le texte mis en
- * forme par la classe .texte-long (voir global.css).
- */
+/** Mise en page des pages de texte (CGV, mentions légales, confidentialité, rétractation, merci). */
 import Base from './Base.astro';
-import EntetePage from '../components/EntetePage.astro';
-import { site } from '../config/site';
 
 interface Props {
   titre: string;
   description: string;
+  noindex?: boolean;
+  /** Petit texte sous le titre (ex. date de version). */
+  chapeau?: string;
 }
-
-const { titre, description } = Astro.props;
+const { titre, description, noindex = false, chapeau } = Astro.props;
 ---
 
-<Base titre={titre} description={description}>
-  <EntetePage surtitre="Informations" titre={titre} intro={`Dernière mise à jour : ${site.legal.dateMiseAJour}`} />
-  <section class="conteneur pt-12 pb-24 md:pt-16">
-    <div class="texte-long">
-      <slot />
+<Base titre={`${titre} · Nahum.Apc`} description={description} noindex={noindex}>
+  <section class="entete">
+    <div class="conteneur">
+      <h1>{titre}</h1>
+      {chapeau && <p class="chapeau" set:html={chapeau} />}
     </div>
   </section>
+  <div class="conteneur prose">
+    <slot />
+  </div>
 </Base>
+
+<style>
+  .entete {
+    background: var(--encre);
+    color: #fff;
+  }
+  .entete .conteneur {
+    padding-top: clamp(48px, 7vw, 96px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+  }
+  h1 {
+    margin: 0;
+    max-width: 900px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .chapeau {
+    margin: 18px 0 0;
+    font-size: 18px;
+    color: var(--texte-sombre);
+  }
+  .prose {
+    max-width: 820px;
+    padding-top: clamp(40px, 5vw, 64px);
+    padding-bottom: clamp(60px, 7vw, 104px);
+    font-size: 17px;
+    line-height: 1.65;
+    color: #26314a;
+  }
+  .prose :global(h2) {
+    margin: 2.2em 0 0.6em;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    color: var(--encre);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h3) {
+    margin: 1.8em 0 0.5em;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--encre);
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 1em;
+    text-wrap: pretty;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.4em;
+  }
+  .prose :global(a) {
+    font-weight: 600;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 1.4em;
+    font-size: 16px;
+  }
+  .prose :global(.tableau) {
+    overflow-x: auto;
+    margin: 0 0 1.4em;
+  }
+  .prose :global(.tableau table) {
+    margin: 0;
+    min-width: 520px;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ligne);
+  }
+  .prose :global(th) {
+    background: var(--pale);
+    font-weight: 600;
+    color: var(--encre);
+  }
+  .prose :global(.manquant) {
+    background: #fff3c4;
+    color: #5c4300;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .prose :global(.encadre) {
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: var(--pale);
+    margin: 0 0 1.4em;
+  }
+  .prose :global(.encadre p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

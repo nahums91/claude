@@ -1,0 +1,67 @@
+---
+/** Bandeau menthe de l'offre e-book. Visible seulement jusqu'au 5 janvier inclus (script des dates). */
+import { Image } from 'astro:assets';
+import couverture from '../../assets/ebook-couverture.webp';
+import { dates } from '../../config/reglages';
+---
+
+<a class="bd si-offre" href="#formules">
+  <Image src={couverture} alt="" width={84} height={132} class="couv" loading="eager" />
+  <span class="texte">
+    <span class="nw">Jusqu’au {dates.finOffreTexte},</span> <strong>mon e-book est offert avec chaque offre</strong>
+  </span>
+  <span class="voir">Voir les offres</span>
+</a>
+
+<style>
+  .bd {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px 22px;
+    min-height: 58px;
+    padding: 0 24px;
+    overflow: hidden;
+    background: var(--menthe);
+    color: var(--encre);
+    text-decoration: none;
+  }
+  .bd:hover {
+    color: var(--encre);
+  }
+  .couv {
+    width: 42px;
+    height: 66px;
+    align-self: flex-start;
+    margin-top: 9px;
+    flex: none;
+    border-radius: 5px;
+    transform: rotate(-7deg);
+    box-shadow: 0 6px 16px rgba(11, 20, 38, 0.28);
+  }
+  .texte {
+    font-size: clamp(15px, 1.25vw, 17px);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    padding: 10px 0;
+  }
+  strong {
+    font-weight: 600;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+  .voir {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 760px) {
+    .voir {
+      display: none;
+    }
+  }
+</style>
