@@ -1,43 +1,440 @@
 ---
 /**
- * Témoignages. La section n'apparaît que si au moins un témoignage est rédigé.
- * Textes dans src/config/contenus.ts. Mets idéalement 3 témoignages réels,
- * avec l'accord écrit des personnes.
+ * Témoignages « Ce qu'ils en disent » : une ligne qui défile lentement en
+ * boucle. Flèches, pause, glissement au doigt ou au pavé tactile.
+ * Les textes viennent de src/config/reglages.ts (liste vide = section masquée).
+ *
+ * Sans JavaScript : une ligne qu'on fait glisser, sans défilement automatique.
+ * Animations réduites : pas de défilement automatique.
  */
-import { temoignagesPrets as temoignages } from '../../config/contenus';
+import { temoignages, type Temoignage } from '../../config/reglages';
 
-interface Props {
-  numero: string;
+const fonds = [
+  ['#A9D8CD', '#0B1426'],
+  ['#EEF2F7', '#0B1426'],
+  ['#0B1426', '#FFFFFF'],
+  ['#EEF2F7', '#0B1426'],
+  ['#DCE6FF', '#0B1426'],
+];
+const boucle = temoignages.length >= 3;
+
+function details(t: Temoignage) {
+  const poste = [t.poste, t.entreprise].filter((x) => x && x.trim()).join(', ');
+  const contrat = t.contrat === 'alternance' ? 'En alternance' : t.contrat === 'stage' ? 'En stage' : '';
+  return [poste, contrat].filter(Boolean).join(' · ');
 }
-const { numero } = Astro.props;
 ---
 
-<section id="temoignages" class="section conteneur" aria-labelledby="titre-temoignages">
-  <div class="max-w-2xl" data-reveal>
-    <p class="surtitre"><span>{numero}</span> Témoignages</p>
-    <h2 id="titre-temoignages" class="mt-5 text-[2.5rem] md:text-6xl">Leurs <em>retours</em></h2>
-  </div>
+{
+  temoignages.length > 0 && (
+    <section id="avis" class="avis" data-boucle={boucle ? 'oui' : 'non'}>
+      <div class="conteneur tete">
+        <h2 class="rv titre-section">Ce qu’ils en disent</h2>
+        <div class="commandes" data-commandes hidden>
+          <button class="rd" type="button" aria-label="Témoignage précédent" data-prec>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button class="rd" type="button" aria-label="Mettre en pause le défilement" data-pause>
+            <svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+            <svg class="i-lecture" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+          </button>
+          <button class="rd" type="button" aria-label="Témoignage suivant" data-suiv>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tr" tabindex="0" role="region" aria-label="Témoignages, à faire défiler">
+        <div class="tk">
+          {(boucle ? ['copie', 'vrai', 'copie'] : ['vrai']).map((role) => (
+            <ul class:list={['st', { dup: role === 'copie' }]} aria-hidden={role === 'copie' ? 'true' : undefined} hidden={role === 'copie'}>
+              {temoignages.map((t, i) => {
+                const [fond, encre] = fonds[i % fonds.length];
+                const d = details(t);
+                const cle = role === 'copie' ? -1 : undefined;
+                return (
+                  <li class:list={['av', `type-${t.type}`, { verticale: t.format === 'vertical' }]} style={`background:${fond};color:${encre}`}>
+                    <figure>
+                      {t.type === 'texte' && <blockquote>«&nbsp;{t.texte}&nbsp;»</blockquote>}
+                      {t.type === 'capture' && t.image && (
+                        <button class="capture" type="button" data-agrandir={t.image} data-alt={t.texte} tabindex={cle} aria-label={`Agrandir la capture du message de ${t.prenom}`}>
+                          <img src={t.image} alt={t.texte} loading="lazy" decoding="async" />
+                        </button>
+                      )}
+                      {t.type === 'video' && t.video && (
+                        <div class="video" data-video={t.video} data-sous-titres={t.sousTitres || ''} data-affiche={t.affiche || ''}>
+                          <button class="lire" type="button" tabindex={cle} aria-label={`Lire la vidéo de ${t.prenom}`}>
+                            {t.affiche && <img src={t.affiche} alt="" loading="lazy" decoding="async" />}
+                            <span class="rond" aria-hidden="true">
+                              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
+                            </span>
+                          </button>
+                        </div>
+                      )}
+                      <figcaption>
+                        <strong>{t.prenom}</strong>
+                        {d && <span class="detail">{d}</span>}
+                        {t.contrepartie && <span class="detail">{t.contrepartie}</span>}
+                      </figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <dialog class="loupe" data-loupe aria-label="Capture agrandie">
+        <form method="dialog"><button class="fermer" type="submit" aria-label="Fermer">×</button></form>
+        <img alt="" data-loupe-img />
+      </dialog>
+    </section>
+  )
+}
 
-  <ul class="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
-    {
-      temoignages.map((t, i) => (
-        <li data-reveal style={`--delai: ${i * 120}ms`}>
-          <figure class="flex h-full flex-col rounded-carte border border-ligne bg-surface p-6 md:p-8">
-            <span class="font-serif text-6xl leading-none text-accent" aria-hidden="true">“</span>
-            <blockquote class="mt-2 flex-1 text-lg">{t.texte}</blockquote>
-            <figcaption class="mt-6 flex items-center gap-3 border-t border-ligne pt-5">
-              <span class="font-titre inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-doux font-bold text-accent-fonce" aria-hidden="true">
-                {t.auteur.replace('[', '').charAt(0)}
-              </span>
-              <span>
-                <span class="block font-medium">{t.auteur}</span>
-                <span class="block text-sm text-gris">{t.contexte}</span>
-              </span>
-              <span class="mono ml-auto rounded-full border border-ligne px-2.5 py-1 text-[0.625rem] text-gris">{t.formule}</span>
-            </figcaption>
-          </figure>
-        </li>
-      ))
+<script>
+  const section = document.getElementById('avis');
+  if (section) {
+    const tr = section.querySelector<HTMLElement>('.tr')!;
+    const reel = section.querySelector<HTMLElement>('.st:not(.dup)')!;
+    const copies = section.querySelectorAll<HTMLElement>('.st.dup');
+    const btnPause = section.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const mouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const boucle = section.dataset.boucle === 'oui';
+    section.querySelector<HTMLElement>('[data-commandes]')!.hidden = false;
+
+    // Copies servant à la boucle : visibles, mais ignorées par le clavier
+    // et les lecteurs d'écran (aria-hidden, tabindex=-1).
+    if (boucle) copies.forEach((c) => (c.hidden = false));
+
+    const largeurSerie = () => reel.offsetWidth;
+    const pas = () => (reel.firstElementChild as HTMLElement).offsetWidth + 20;
+
+    let pos = 0;
+    let enPause = false; // bouton pause
+    let survol = false;
+    let focus = false;
+    let videoEnCours = false;
+    let repriseA = 0; // après un glissement : reprise quelques secondes plus tard
+    let animationFleche = 0;
+    let derniereEcriture = -1;
+
+    function placer(x: number) {
+      pos = x;
+      derniereEcriture = Math.round(x);
+      tr.scrollLeft = derniereEcriture;
     }
-  </ul>
-</section>
+    function boucler() {
+      if (!boucle) return;
+      const W = largeurSerie();
+      if (tr.scrollLeft < W / 2) placer(tr.scrollLeft + W);
+      else if (tr.scrollLeft >= W * 1.5) placer(tr.scrollLeft - W);
+    }
+    if (boucle) placer(largeurSerie());
+
+    const automatique = () => !mouvement.matches && boucle;
+    function majBouton() {
+      btnPause.hidden = !automatique();
+      btnPause.setAttribute('aria-label', enPause ? 'Reprendre le défilement' : 'Mettre en pause le défilement');
+      btnPause.classList.toggle('arrete', enPause);
+    }
+    majBouton();
+    mouvement.addEventListener('change', majBouton);
+
+    btnPause.addEventListener('click', () => {
+      enPause = !enPause;
+      majBouton();
+    });
+
+    function fleche(sens: number) {
+      const W = largeurSerie();
+      const p = pas();
+      if (boucle) {
+        if (sens < 0 && tr.scrollLeft - p < W / 2) placer(tr.scrollLeft + W);
+        if (sens > 0 && tr.scrollLeft + p >= W * 1.5) placer(tr.scrollLeft - W);
+      } else if (sens < 0 && tr.scrollLeft <= 2) {
+        tr.scrollTo({ left: tr.scrollWidth, behavior: mouvement.matches ? 'auto' : 'smooth' });
+        return;
+      } else if (sens > 0 && tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 2) {
+        tr.scrollTo({ left: 0, behavior: mouvement.matches ? 'auto' : 'smooth' });
+        return;
+      }
+      animationFleche = performance.now() + 700;
+      repriseA = performance.now() + 3000;
+      tr.scrollBy({ left: sens * p, behavior: mouvement.matches ? 'auto' : 'smooth' });
+    }
+    section.querySelector('[data-prec]')!.addEventListener('click', () => fleche(-1));
+    section.querySelector('[data-suiv]')!.addEventListener('click', () => fleche(1));
+
+    tr.addEventListener('scroll', () => {
+      if (Math.abs(tr.scrollLeft - derniereEcriture) > 1) {
+        // Glissement du visiteur (doigt, pavé tactile, clavier, flèches).
+        pos = tr.scrollLeft;
+        repriseA = performance.now() + 3000;
+      }
+      if (performance.now() > animationFleche) boucler();
+    }, { passive: true });
+
+    tr.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') survol = true; });
+    tr.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') survol = false; });
+    tr.addEventListener('pointerdown', () => (repriseA = performance.now() + 3000));
+    tr.addEventListener('touchstart', () => (repriseA = performance.now() + 3000), { passive: true });
+    section.addEventListener('focusin', () => (focus = true));
+    section.addEventListener('focusout', (e) => {
+      if (!section.contains(e.relatedTarget as Node)) focus = false;
+    });
+
+    // Défilement automatique : environ 64 secondes pour une série complète.
+    let avant = performance.now();
+    function image(t: number) {
+      const dt = Math.min(64, t - avant);
+      avant = t;
+      const actif =
+        automatique() && !enPause && !survol && !focus && !videoEnCours && t > repriseA && !document.hidden;
+      if (actif) {
+        const vitesse = largeurSerie() / 64000;
+        placer(pos + vitesse * dt);
+        boucler();
+      }
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+
+    // Vidéos : chargées et lues seulement au clic, jamais automatiquement.
+    section.querySelectorAll<HTMLElement>('[data-video]').forEach((bloc) => {
+      bloc.querySelector('.lire')!.addEventListener('click', () => {
+        const v = document.createElement('video');
+        v.controls = true;
+        v.playsInline = true;
+        v.preload = 'auto';
+        if (bloc.dataset.affiche) v.poster = bloc.dataset.affiche;
+        v.src = bloc.dataset.video!;
+        if (bloc.dataset.sousTitres) {
+          const piste = document.createElement('track');
+          piste.kind = 'subtitles';
+          piste.srclang = 'fr';
+          piste.label = 'Français';
+          piste.src = bloc.dataset.sousTitres;
+          piste.default = true;
+          v.appendChild(piste);
+        }
+        v.addEventListener('play', () => (videoEnCours = true));
+        v.addEventListener('pause', () => (videoEnCours = false));
+        v.addEventListener('ended', () => (videoEnCours = false));
+        bloc.replaceChildren(v);
+        v.play().catch(() => {});
+        v.focus();
+      });
+    });
+
+    // Captures : agrandies au clic.
+    const loupe = section.querySelector<HTMLDialogElement>('[data-loupe]')!;
+    const loupeImg = section.querySelector<HTMLImageElement>('[data-loupe-img]')!;
+    section.querySelectorAll<HTMLButtonElement>('[data-agrandir]').forEach((b) => {
+      b.addEventListener('click', () => {
+        loupeImg.src = b.dataset.agrandir!;
+        loupeImg.alt = b.dataset.alt || '';
+        loupe.showModal();
+      });
+    });
+    loupe.addEventListener('click', (e) => {
+      if (e.target === loupe) loupe.close();
+    });
+  }
+</script>
+
+<style>
+  .avis {
+    padding-top: var(--marge-section);
+    padding-bottom: var(--marge-section);
+    overflow: clip;
+  }
+  .tete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 22px;
+  }
+  .commandes {
+    display: flex;
+    gap: 10px;
+  }
+  .commandes[hidden],
+  .rd[hidden] {
+    display: none;
+  }
+  .rd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid #c9d2e0;
+    background: #fff;
+    color: var(--encre);
+    cursor: pointer;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .rd:hover {
+    background: var(--encre);
+    color: #fff;
+  }
+  .i-lecture,
+  .arrete .i-pause {
+    display: none;
+  }
+  .arrete .i-lecture {
+    display: block;
+  }
+  .tr {
+    margin-top: clamp(32px, 4vw, 54px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .tr::-webkit-scrollbar {
+    display: none;
+  }
+  .tk {
+    display: flex;
+    width: max-content;
+  }
+  .st {
+    display: flex;
+    gap: 20px;
+    margin: 0;
+    padding: 0 20px 0 0;
+    list-style: none;
+  }
+  .st[hidden] {
+    display: none;
+  }
+  [data-boucle='non'] .st,
+  .avis:not(:has(.dup:not([hidden]))) .st:not(.dup) {
+    padding-left: 24px;
+  }
+  .av {
+    flex: none;
+    width: min(80vw, 430px);
+    border-radius: 22px;
+    min-height: 290px;
+    display: flex;
+  }
+  .av.verticale {
+    width: min(70vw, 300px);
+  }
+  figure {
+    margin: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 34px;
+    padding: clamp(26px, 2.6vw, 38px);
+  }
+  blockquote {
+    margin: 0;
+    font-size: clamp(20px, 1.7vw, 24px);
+    line-height: 1.42;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+  figcaption {
+    font-size: 18px;
+  }
+  figcaption strong {
+    display: block;
+    font-weight: 600;
+  }
+  .detail {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    opacity: 0.8;
+  }
+  .capture,
+  .lire {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(11, 20, 38, 0.08);
+    cursor: zoom-in;
+  }
+  .lire {
+    cursor: pointer;
+    aspect-ratio: 16 / 9;
+  }
+  .verticale .lire {
+    aspect-ratio: 9 / 16;
+  }
+  .capture img,
+  .lire img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rond {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .video :global(video) {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+    background: #000;
+  }
+  .loupe {
+    max-width: min(92vw, 900px);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+  }
+  .loupe::backdrop {
+    background: rgba(11, 20, 38, 0.8);
+  }
+  .loupe img {
+    display: block;
+    max-width: 100%;
+    max-height: 88vh;
+  }
+  .fermer {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--encre);
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rd {
+      transition: none;
+    }
+  }
+</style>

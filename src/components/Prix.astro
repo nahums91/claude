@@ -1,0 +1,16 @@
+---
+/**
+ * Prix qui change selon la date (heure de Paris) : prix de lancement pendant
+ * l'offre, prix normal ensuite. Sans JavaScript : prix normal.
+ * periode : 'offre' (Suivi, jusqu'au 5 janvier) ou 'lancement' (e-book, jusqu'au 31 décembre).
+ */
+interface Props {
+  normal: number;
+  lancement: number;
+  periode: 'offre' | 'lancement';
+}
+const { normal, lancement, periode } = Astro.props;
+const eur = (n: number) => `${n}\u00a0€`;
+---
+
+<span class={`si-${periode}`}>{eur(lancement)}</span><span class={`sauf-${periode}`}>{eur(normal)}</span>

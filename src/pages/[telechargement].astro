@@ -1,0 +1,31 @@
+---
+/**
+ * Page de téléchargement de l'e-book, à une adresse impossible à deviner.
+ *
+ * Ce dépôt étant public, ni l'adresse ni le lien du PDF ne sont écrits ici.
+ * Ils se règlent dans Netlify (variables d'environnement) :
+ *  - EBOOK_PAGE    : la fin de l'adresse, ex. une longue suite de lettres et de chiffres
+ *  - EBOOK_PDF_URL : le lien de téléchargement du PDF (hébergé hors du dépôt)
+ * Sans ces deux variables, la page n'est pas créée.
+ * Elle n'est ni indexée par Google, ni listée dans le plan du site.
+ */
+import PageTexte from '../layouts/PageTexte.astro';
+import { ebook, contact } from '../config/reglages';
+
+export function getStaticPaths() {
+  const page = (process.env.EBOOK_PAGE || '').trim();
+  const pdf = (process.env.EBOOK_PDF_URL || '').trim();
+  if (!page || !pdf) return [];
+  if (!/^[A-Za-z0-9_-]{24,}$/.test(page))
+    throw new Error('EBOOK_PAGE doit contenir au moins 24 lettres, chiffres, tirets ou soulignés.');
+  return [{ params: { telechargement: page }, props: { pdf } }];
+}
+const { pdf } = Astro.props as { pdf: string };
+---
+
+<PageTexte titre={`Ton e-book : ${ebook.titre}`} description="Téléchargement de l’e-book." noindex>
+  <p>Merci pour ta commande. Ton e-book est prêt.</p>
+  <p><a class="bt" href={pdf} style="color:#fff" rel="noopener">Télécharger l’e-book (PDF)</a></p>
+  <p>L’e-book est réservé à ton usage personnel : il ne peut être ni revendu, ni diffusé.</p>
+  <p>Un problème avec le fichier ? Écris à <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+</PageTexte>

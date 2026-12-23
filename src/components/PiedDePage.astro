@@ -1,0 +1,46 @@
+---
+/** Pied de page : e-mail, pages légales, lien de rétractation (sur toutes les pages). */
+import { contact } from '../config/reglages';
+const annee = new Date().getFullYear();
+---
+
+<footer class="pied">
+  <div class="conteneur interieur">
+    <span>© {annee} Nahum.Apc</span>
+    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+    <a href="/mentions-legales">Mentions légales</a>
+    <a href="/cgv">CGV</a>
+    <a href="/confidentialite">Confidentialité</a>
+    <a href="/retractation">Renoncer au contrat ici</a>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    background: var(--encre);
+  }
+  .interieur {
+    padding-top: 20px;
+    padding-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 28px;
+    font-size: 15px;
+    color: #c9ced6;
+  }
+  .interieur > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .interieur > a {
+    min-width: 44px;
+  }
+  a {
+    color: #c9ced6;
+  }
+  a:hover {
+    color: #fff;
+  }
+</style>

@@ -1,20 +1,21 @@
 /**
- * Données structurées (schema.org) pour Google : une fiche « Service » par
- * formule, avec son prix dès qu'il est fixé dans offres.ts.
+ * Données structurées pour Google (JSON-LD). Volontairement sobres : aucun
+ * avis, aucune note, aucun prix (les prix changent selon la date).
  */
-import type { Parcours } from '../config/offres';
+import { SITE_URL, contact, identite } from '../config/reglages';
 
-export function servicesDuParcours(p: Parcours, siteUrl: URL | undefined) {
-  return p.formules.map((f) => ({
+export function organisation() {
+  return {
     '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: `${p.titre} : formule ${f.nom}`,
-    description: f.description,
-    serviceType: p.id === 'alternance' ? 'Coaching alternance' : 'Orientation scolaire et professionnelle',
+    '@type': 'ProfessionalService',
+    name: identite.nomCommercial,
+    url: SITE_URL,
+    email: contact.email,
+    logo: new URL('/favicon.svg', SITE_URL).href,
+    image: new URL('/og.png', SITE_URL).href,
+    description:
+      'Accompagnement à la recherche d’alternance : CV, lettre de motivation, profil LinkedIn et préparation aux entretiens.',
     areaServed: { '@type': 'Country', name: 'France' },
-    provider: { '@id': `${siteUrl}#organisation` },
-    ...(typeof f.prix === 'number'
-      ? { offers: { '@type': 'Offer', price: f.prix, priceCurrency: 'EUR' } }
-      : {}),
-  }));
+    founder: { '@type': 'Person', name: identite.nom },
+  };
 }

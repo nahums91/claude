@@ -6,13 +6,54 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Mise en cache longue des fichiers versionnés (polices, CSS, JS)
+# Fonctions (formulaire de rétractation).
+[functions]
+  directory = "netlify/functions"
+
+# Anciennes pages, retirées du site : redirection vers les formules.
+[[redirects]]
+  from = "/alternance"
+  to = "/#formules"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/orientation"
+  to = "/#formules"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/demande"
+  to = "/#formules"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/demande-envoyee"
+  to = "/#formules"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/commande"
+  to = "/merci"
+  status = 301
+  force = true
+
+# Mise en cache longue des fichiers versionnés (polices, CSS, JS, images).
 [[headers]]
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# En-têtes de sécurité de base
+# Pages de confirmation et de rétractation : jamais dans Google.
+[[headers]]
+  for = "/merci"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/retractation"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# En-têtes de sécurité de base.
 [[headers]]
   for = "/*"
   [headers.values]

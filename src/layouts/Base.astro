@@ -1,113 +1,75 @@
 ---
 /**
- * Gabarit commun à toutes les pages :
- * - balises SEO (title, description, URL canonique)
- * - Open Graph et Twitter pour de beaux aperçus sur les réseaux
- * - données structurées JSON-LD (Organization sur toutes les pages,
- *   plus celles propres à chaque page : Service, FAQPage…)
- * - en-tête, pied de page et lien d'évitement pour la navigation au clavier
+ * Mise en page commune : balises pour Google et les réseaux, polices,
+ * en-tête, pied de page et script des dates automatiques.
  */
-// Plus Jakarta Sans : titres et textes ; Geist Mono : petites étiquettes en capitales
-import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/geist-mono';
-// Instrument Serif : uniquement l'italique, pour les mots mis en valeur
-import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import BarreMobile from '../components/BarreMobile.astro';
-import Animations from '../components/Animations.astro';
-import { site } from '../config/site';
+import EnTete from '../components/EnTete.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import { FIN_LANCEMENT_EBOOK, FIN_OFFRE } from '../lib/commandes';
 
 interface Props {
-  /** Titre de la page, 60 caractères max. Le nom du site est ajouté automatiquement. */
   titre: string;
-  /** Description pour Google et les partages, 150 à 160 caractères. */
-  description?: string;
-  /** Image de partage (1200 × 630), chemin dans /public. */
-  image?: string;
-  /** Données structurées propres à la page. */
-  jsonLd?: Record<string, unknown>[];
-  /** true pour exclure la page des moteurs de recherche. */
+  description: string;
+  /** Pages de confirmation : non indexées par Google. */
   noindex?: boolean;
+  accueil?: boolean;
+  /** Données structurées (JSON-LD), facultatif. */
+  jsonld?: object[];
 }
-
-const {
-  titre,
-  description = site.descriptionParDefaut,
-  image = '/og.png',
-  jsonLd = [],
-  noindex = false,
-} = Astro.props;
-
-const titreComplet = titre === site.nom ? titre : `${titre} | ${site.nom}`;
-const urlCanonique = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site).href;
-const urlImage = new URL(image, Astro.site).href;
-
-// Organisation (Nahum.Apc) : présente sur toutes les pages
-const organisation = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  '@id': `${Astro.site}#organisation`,
-  name: site.nom,
-  url: Astro.site?.href,
-  email: site.contact.email,
-  description: site.descriptionParDefaut,
-  founder: { '@type': 'Person', name: site.prenom },
-  sameAs: Object.values(site.reseaux).filter(Boolean),
-};
+const { titre, description, noindex = false, accueil = false, jsonld = [] } = Astro.props;
+const canonique = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site);
+const imagePartage = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-fin-offre={FIN_OFFRE} data-fin-lancement={FIN_LANCEMENT_EBOOK}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{titreComplet}</title>
+    <title>{titre}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={urlCanonique} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
-
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonique} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0E1626" />
-
-    <!-- Signale que JavaScript est actif : les animations d'apparition peuvent démarrer masquées -->
-    <script is:inline>document.documentElement.classList.add('js');</script>
-
-    <!-- Open Graph : aperçu sur Instagram, LinkedIn, WhatsApp… -->
+    <meta name="theme-color" content="#0B1426" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content={site.nom} />
-    <meta property="og:title" content={titreComplet} />
+    <meta property="og:site_name" content="Nahum.Apc" />
+    <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={urlCanonique} />
-    <meta property="og:image" content={urlImage} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={imagePartage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <link rel="sitemap" href="/sitemap-index.xml" />
-
-    {
-      [organisation, ...jsonLd].map((donnees) => (
-        <script type="application/ld+json" set:html={JSON.stringify(donnees)} />
-      ))
-    }
+    {jsonld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>
+      // Dates automatiques, à l'heure de Paris : les instants de fin sont
+      // calculés à la compilation (src/config/reglages.ts).
+      (function () {
+        var h = document.documentElement;
+        var t = Date.now();
+        if (t < Number(h.dataset.finOffre)) h.classList.add('offre');
+        if (t < Number(h.dataset.finLancement)) h.classList.add('lancement');
+        document.addEventListener('DOMContentLoaded', function () {
+          var offre = h.classList.contains('offre');
+          var lancement = h.classList.contains('lancement');
+          document.querySelectorAll('[data-lien-offre]').forEach(function (a) {
+            if (offre) a.href = a.dataset.lienOffre;
+          });
+          document.querySelectorAll('[data-lien-lancement]').forEach(function (a) {
+            if (lancement) a.href = a.dataset.lienLancement;
+          });
+        });
+      })();
+    </script>
   </head>
-
-  <body class="min-h-dvh">
-    <a
-      href="#contenu"
-      class="sr-only z-50 rounded-bouton bg-encre px-5 py-3 text-fond focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-    >
-      Aller au contenu
-    </a>
-    <Header />
+  <body>
+    <slot name="avant-entete" />
+    <EnTete accueil={accueil} />
     <main id="contenu">
       <slot />
     </main>
-    <Footer />
-    <BarreMobile />
-    <Animations />
+    <PiedDePage />
   </body>
 </html>

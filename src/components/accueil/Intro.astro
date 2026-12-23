@@ -1,0 +1,115 @@
+---
+/** Introduction : titre animé mot par mot, texte seul, sans photo. */
+import Fleche from '../Fleche.astro';
+const mots = ['Trouver', 'ton', 'alternance', 'ne', 'devrait', 'pas', 'dépendre'];
+---
+
+<section id="haut" class="intro">
+  <div class="conteneur interieur">
+    <h1>
+      {
+        mots.map((m, i) => (
+          <>
+            <span class="wm">
+              <span class="w" style={`animation-delay:${(0.1 + i * 0.055).toFixed(2)}s`}>
+                {m}
+              </span>
+            </span>{' '}
+          </>
+        ))
+      }
+      <span class="wm"><span class="w gs" style="animation-delay:.55s, 1.5s">de&nbsp;qui tu connais.</span></span>
+    </h1>
+    <p class="fd sous-titre" style="animation-delay:.8s">
+      Je t’aide à convaincre les recruteurs, du CV à l’entretien, avec les méthodes de la vente.
+    </p>
+    <div class="fd" style="animation-delay:.95s;margin-top:38px">
+      <a class="bt" href="#diagnostic">Voir ce qui me bloque<Fleche /></a>
+    </div>
+    <p class="fd precision" style="animation-delay:1.05s">Réponse en un clic, sans inscription</p>
+  </div>
+</section>
+
+<style>
+  .intro {
+    background: var(--encre);
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+  }
+  .interieur {
+    padding-top: clamp(64px, 9vw, 138px);
+    padding-bottom: clamp(64px, 8vw, 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    margin: 0;
+    max-width: 1060px;
+    font-size: clamp(42px, 6.4vw, 90px);
+    line-height: 1.03;
+    letter-spacing: -0.055em;
+    font-weight: 500;
+  }
+  .wm {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.06em 0.06em 0.2em;
+    margin: -0.06em -0.06em -0.2em;
+    vertical-align: top;
+  }
+  .w {
+    display: inline-block;
+  }
+  .gs {
+    background-image: linear-gradient(95deg, #a9d8cd, #86a8ff, #a9d8cd);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: transparent;
+  }
+  .sous-titre {
+    margin: 30px 0 0;
+    max-width: 620px;
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.5;
+    color: var(--texte-sombre);
+  }
+  .precision {
+    margin: 16px 0 0;
+    font-size: 16px;
+    color: var(--texte-sombre-2);
+  }
+  @keyframes up {
+    from {
+      transform: translateY(115%);
+    }
+  }
+  @keyframes fd {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes sh {
+    to {
+      background-position: 100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .w {
+      animation: up 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .w.gs {
+      animation:
+        up 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+        sh 5s ease-in-out infinite alternate;
+    }
+    .fd {
+      animation: fd 0.7s 0.02s ease-out backwards;
+    }
+  }
+</style>

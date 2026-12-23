@@ -1,0 +1,93 @@
+---
+/** Mon parcours, avec le portrait carré. */
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/nahum-portrait.jpg';
+---
+
+<section id="parcours" class="parcours">
+  <div class="conteneur interieur">
+    <Picture
+      class="photo"
+      pictureAttributes={{ class: 'rv cadre' }}
+      src={portrait}
+      alt="Nahum, en costume bleu"
+      widths={[440, 880]}
+      sizes="(max-width: 520px) calc(100vw - 48px), 440px"
+      formats={['avif', 'webp']}
+    />
+    <div class="texte">
+      <h2 class="rv titre-section">Je suis passé par là avant toi.</h2>
+      <p class="rv">
+        Après mon bac ES, j’aurais pu suivre le parcours classique : prépa, puis grande école. Mais je n’en avais pas les
+        codes. Alors j’ai tout misé sur l’expérience professionnelle.
+      </p>
+      <p class="rv">
+        Du bachelor au Programme Grande École, l’alternance dans la tech a été ma rampe de lancement. J’ai dû apprendre
+        sur le tas.
+      </p>
+      <p class="rv">
+        Cinq ans et de nombreux processus de recrutement plus tard, je partage mes méthodes sur les réseaux et
+        j’accompagne ceux qui cherchent à leur tour.
+      </p>
+      <p class="rv signature"><strong>Nahum</strong>Fondateur de Nahum.Apc</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .parcours {
+    background: var(--pale);
+    overflow: clip;
+  }
+  .interieur {
+    padding-top: var(--marge-section);
+    padding-bottom: var(--marge-section);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px clamp(48px, 8vw, 120px);
+  }
+  .interieur > :global(.cadre) {
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 440px;
+    width: 100%;
+    display: block;
+    margin: 0 auto;
+  }
+  .interieur :global(.photo) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 20px;
+  }
+  .texte {
+    flex: 1.3 1 330px;
+    min-width: 0;
+  }
+  p {
+    margin: 18px 0 0;
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--gris);
+    text-wrap: pretty;
+  }
+  h2 + p {
+    margin-top: 26px;
+  }
+  .signature {
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .signature strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--encre);
+  }
+</style>

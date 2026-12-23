@@ -1,121 +1,201 @@
 ---
 /**
- * Conditions générales de vente : STRUCTURE à compléter et à faire relire.
- * Les prestations et les prix sont repris automatiquement de offres.ts.
- * Le texte entre [CROCHETS] dépend de tes choix (annulation, paiement…).
+ * Conditions générales de vente, reprises de textes-legaux.md sans reformulation.
+ * Les prix, les dates et l'identité viennent de src/config/reglages.ts.
+ * Un champ vide s'affiche entre crochets, surligné.
  */
 import PageTexte from '../layouts/PageTexte.astro';
-import { offres, formaterPrix } from '../config/offres';
-import { site } from '../config/site';
+import Champ from '../components/Champ.astro';
+import { identite, contact, suivi, essentiel, prestations, visioSupplementaire, ebook, dates, SITE_URL } from '../config/reglages';
+import { dateLongue } from '../lib/commandes';
 
-const l = site.legal;
-
-// Toutes les prestations vendues, pour le tableau des prix
-const lignes = offres.parcours.flatMap((p) => [
-  ...p.formules.map((f) => ({ nom: `${f.nom} (${p.titre})`, detail: f.duree, prix: f.prix, mention: f.precisionPrix })),
-  ...p.aLaCarte.map((c) => ({ nom: `${c.nom} (à la carte)`, detail: c.detail, prix: c.prix, mention: '' })),
-]);
+const e = contact.email;
+const pageRetractation = new URL('/retractation', SITE_URL).href;
+const offres = [
+  {
+    nom: suivi.nom,
+    contenu: suivi.contenuCgv,
+    prix: `${suivi.prixLancement}\u00a0€ jusqu’au ${dateLongue(dates.finOffre)} inclus (prix de lancement), ${suivi.prix}\u00a0€ à partir du ${dateLongue(dates.finOffre, 1)}`,
+  },
+  { nom: essentiel.nom, contenu: essentiel.contenuCgv, prix: `${essentiel.prix}\u00a0€` },
+  { nom: prestations.cv.nom, contenu: prestations.cv.contenuCgv, prix: `${prestations.cv.prix}\u00a0€` },
+  { nom: prestations.entretien.nom, contenu: prestations.entretien.contenuCgv, prix: `${prestations.entretien.prix}\u00a0€` },
+  { nom: visioSupplementaire.nom, contenu: visioSupplementaire.contenuCgv, prix: `${visioSupplementaire.prix}\u00a0€` },
+  {
+    nom: `E-book « ${ebook.titre} »`,
+    contenu: ebook.contenuCgv,
+    prix: `${ebook.prixLancement}\u00a0€ jusqu’au ${dateLongue(dates.finLancementEbook)}, ${ebook.prix}\u00a0€ à partir du ${dateLongue(dates.finLancementEbook, 1)}`,
+  },
+];
 ---
 
-<PageTexte titre="Conditions générales de vente" description={`Conditions générales de vente des prestations de coaching ${site.nom}.`}>
-  <p class="note">
-    Structure à compléter : les passages entre crochets dépendent de tes choix. Fais relire ce document (juriste,
-    expert-comptable ou modèle d’une organisation professionnelle) avant la mise en ligne.
-  </p>
+<PageTexte titre="Conditions générales de vente" description="Conditions générales de vente de Nahum.Apc : offres, prix, commande, rétractation.">
+  <p>Version en vigueur au <strong><Champ valeur={identite.dateCgv} libelle="DATE DE MISE EN LIGNE" /></strong>.</p>
 
-  <h2>1. Objet</h2>
+  <h2>1. Vendeur et objet</h2>
   <p>
-    Les présentes conditions régissent la vente des prestations de coaching en alternance et en orientation proposées
-    par {l.nomComplet}, {l.statut} (SIRET {l.siret}), sous le nom commercial {site.nom}, ci-après « le Prestataire »,
-    à toute personne physique, ci-après « le Client ».
+    Les présentes conditions s’appliquent aux ventes conclues sur le site {identite.nomCommercial} entre le Client, consommateur,
+    et le Prestataire :
   </p>
+  <p>
+    {identite.nom}, {identite.statut}, nom commercial {identite.nomCommercial}, SIRET {identite.siret},
+    <Champ valeur={identite.adresse} libelle="ADRESSE DE DOMICILIATION" />, <a href={`mailto:${e}`}>{e}</a>,
+    <Champ valeur={identite.telephone} libelle="TÉLÉPHONE" />.
+  </p>
+  <p>Elles portent sur des prestations d’accompagnement à la recherche d’alternance et sur un e-book.</p>
 
-  <h2>2. Prestations et prix</h2>
+  <h2>2. Offres et prix</h2>
+  <div class="tableau" tabindex="0" role="region" aria-label="Tableau, à faire défiler sur petit écran">
+    <table>
+      <thead><tr><th scope="col">Offre</th><th scope="col">Contenu</th><th scope="col">Prix</th></tr></thead>
+      <tbody>
+        {offres.map((o) => <tr><td>{o.nom}</td><td>{o.contenu}</td><td>{o.prix}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
   <p>
-    Les prestations sont décrites sur le site. Les prix sont indiqués en euros, toutes taxes comprises. {l.mentionTva}.
+    Les prix sont en euros. {identite.tva}. Le prix dû est celui affiché au moment de la commande.
   </p>
-  <table>
-    <thead>
-      <tr><th scope="col">Prestation</th><th scope="col">Modalités</th><th scope="col">Prix</th></tr>
-    </thead>
-    <tbody>
-      {
-        lignes.map((ligne) => (
-          <tr>
-            <td>{ligne.nom}</td>
-            <td>{ligne.detail}</td>
-            <td>
-              {formaterPrix(ligne.prix)}
-              {ligne.mention && <><br /><span class="text-sm text-gris">{ligne.mention}</span></>}
-            </td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
   <p>
-    Le « prix de lancement » est un prix temporaire. Le prix applicable est celui affiché au moment de la commande.
+    <strong>Offre e-book.</strong> Pour toute commande d’une prestation passée jusqu’au {dateLongue(dates.finOffre)} inclus, heure
+    de Paris, l’e-book est offert et envoyé par email. Cette offre est limitée à un exemplaire par Client.
   </p>
 
   <h2>3. Commande</h2>
-  <ul>
-    <li>
-      <strong>Formule Prêt</strong> : la commande est passée en ligne, avec un paiement immédiat. Le Client transmet
-      ensuite ses documents par e-mail, selon les indications affichées après le paiement.
-    </li>
-    <li>
-      <strong>Autres prestations</strong> : le Client envoie une demande via le formulaire du site. Le Prestataire
-      répond par e-mail avec les créneaux disponibles. La commande est ferme à la confirmation du créneau et au paiement
-      [MODALITÉS : ex. lien de paiement envoyé par e-mail].
-    </li>
-  </ul>
+  <p>
+    Le Client choisit une offre, vérifie son contenu et son prix, accepte les présentes conditions, puis paie en ligne. La
+    vente est conclue à la confirmation du paiement. Le Client reçoit un email de confirmation accompagné des présentes
+    conditions.
+  </p>
 
   <h2>4. Paiement</h2>
   <p>
-    Le paiement s’effectue en ligne par carte bancaire via la plateforme sécurisée Stripe. [PRÉCISER : paiement avant
-    la séance, en une fois, etc.]
+    Le paiement se fait en une fois, à la commande, par carte bancaire via Stripe. Le Prestataire n’a pas accès aux numéros
+    de carte.
   </p>
 
-  <h2>5. Exécution des prestations</h2>
+  <h2>5. Exécution</h2>
+  <p><strong>Délais.</strong> Ils courent à partir de la réception de tous les documents demandés :</p>
   <ul>
-    <li>
-      Les délais de livraison des documents retravaillés (5 ou 2 jours ouvrés selon la formule) courent à compter de la
-      réception de l’ensemble des documents nécessaires.
-    </li>
-    <li>Les séances ont lieu en visio, via [OUTIL : ex. Google Meet, Zoom].</li>
-    <li>
-      Formule Accompagné : l’accompagnement couvre l’année scolaire en cours, jusqu’au [DATE DE FIN, ex. 31 août].
-      L’accès au groupe privé (Podia) est personnel et prend fin à la même date.
-    </li>
+    <li>Suivi : documents refaits sous 2 jours ouvrés ;</li>
+    <li>Essentiel et Refonte du CV : sous 5 jours ouvrés.</li>
   </ul>
+  <p>Si le Client n’a pas demandé à commencer pendant le délai de rétractation, ces délais courent à la fin de ce délai.</p>
+  <p><strong>Séances.</strong> Elles ont lieu sur Google Meet, au créneau réservé en ligne ou convenu par écrit.</p>
+  <p>
+    <strong>Durée du Suivi.</strong> Le Suivi commence à l’achat. Il dure jusqu’à la signature d’un contrat ou l’arrêt des
+    recherches du Client, dans la limite de 12 mois. Il n’est pas renouvelé automatiquement.
+  </p>
+  <p>
+    Une visio mensuelle non utilisée n’est pas reportée au mois suivant. Après le délai de rétractation, l’arrêt volontaire du
+    Suivi ne donne pas lieu à remboursement. En cas de motif légitime empêchant le Client de poursuivre, la partie non exécutée
+    est remboursée.
+  </p>
+  <p>
+    <strong>Groupe privé.</strong> Il est hébergé sur WhatsApp. Le Client y entre seulement s’il l’accepte : son nom de profil
+    et son numéro sont visibles des autres membres. Il peut le quitter à tout moment. Les propos injurieux ou le démarchage
+    peuvent entraîner l’exclusion du groupe, après un avertissement.
+  </p>
 
   <h2>6. Report et annulation d’une séance</h2>
-  <p>[CONDITIONS : ex. report gratuit jusqu’à 24 h avant la séance ; au-delà, la séance est due.]</p>
+  <p>
+    Le report ou l’annulation est gratuit jusqu’à 24 h avant la séance. Passé ce délai, ou en cas d’absence, la séance est
+    décomptée, sauf empêchement sérieux justifié par le Client.
+  </p>
+  <p>Si le Prestataire annule, le Client choisit entre un report et le remboursement de la séance.</p>
+  <p>Ces règles ne limitent pas le droit de rétractation.</p>
 
   <h2>7. Droit de rétractation</h2>
+  <p>Le Client dispose de 14 jours à compter de la conclusion du contrat pour se rétracter, sans motif ni pénalité.</p>
   <p>
-    Le Client dispose d’un délai de 14 jours à compter de la commande pour se rétracter, sans avoir à se justifier
-    (Code de la consommation, art. L221-18). Si le Client demande expressément que la prestation commence avant la fin de
-    ce délai et reconnaît perdre son droit de rétractation une fois la prestation pleinement exécutée, ce droit ne
-    s’applique plus (art. L221-28). [À ADAPTER : recueillir cette demande expresse au moment de la commande.]
+    <strong>Comment faire.</strong> Le Client utilise le lien « Renoncer au contrat ici », présent en bas de chaque page du site
+    (<a href="/retractation">{pageRetractation}</a>), et reçoit sans retard un accusé de réception par email. Il peut aussi
+    envoyer le formulaire ci-dessous ou toute déclaration claire à <a href={`mailto:${e}`}>{e}</a>.
+  </p>
+  <p>
+    <strong>Remboursement.</strong> Il intervient au plus tard 14 jours après la réception de la décision, par le même moyen de
+    paiement.
+  </p>
+  <p>
+    <strong>Prestation commencée pendant les 14 jours.</strong> Elle ne commence avant la fin du délai qu’à la demande expresse
+    du Client. S’il se rétracte ensuite, il paie un montant proportionnel au service déjà fourni. Le droit de rétractation prend
+    fin quand la prestation est entièrement exécutée, si le Client a demandé ce démarrage et reconnu cette perte.
+  </p>
+  <p>
+    <strong>E-book.</strong> Le Client perd son droit de rétractation dès l’accès au fichier, s’il a expressément accepté la
+    livraison immédiate, reconnu cette perte et reçu la confirmation de son accord. L’e-book offert avec une prestation reste
+    acquis au Client, même en cas de rétractation.
   </p>
 
-  <h2>8. Obligation de moyens</h2>
+  <h2>8. Engagements</h2>
+  <p>Le Prestataire s’engage sur les moyens mis en œuvre. Il ne garantit ni entretien, ni offre, ni signature d’un contrat.</p>
+  <p>Le Client fournit des informations exactes et reste responsable de ce qu’il envoie aux recruteurs.</p>
+
+  <h2>9. Propriété intellectuelle</h2>
   <p>
-    Le Prestataire s’engage à mettre en œuvre tous les moyens nécessaires à la bonne réalisation des prestations. Il ne
-    garantit pas l’obtention d’une alternance, d’un entretien, d’une admission ou d’un emploi, qui dépendent de
-    nombreux facteurs extérieurs.
+    Le Client utilise librement les documents refaits pour ses candidatures. L’e-book est réservé à son usage personnel : il
+    ne peut être ni revendu, ni diffusé.
   </p>
 
-  <h2>9. Client mineur</h2>
-  <p>[À PRÉCISER : pour un Client mineur (ex. orientation scolaire), la commande est passée par un parent ou un représentant légal.]</p>
-
-  <h2>10. Données personnelles</h2>
-  <p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
-
-  <h2>11. Médiation et litiges</h2>
+  <h2>10. Garanties légales</h2>
   <p>
-    En cas de litige, le Client peut recourir gratuitement au médiateur de la consommation : {l.mediateur.nom}{' '}
-    ({l.mediateur.site}). Les présentes conditions sont soumises au droit français.
+    L’e-book bénéficie de la garantie légale de conformité des contenus numériques (articles L. 224-25-12 et suivants du Code
+    de la consommation), pendant 2 ans à compter de sa fourniture, et de la garantie des vices cachés (articles 1641 à 1649 du
+    Code civil). Pour les faire jouer, le Client écrit à <a href={`mailto:${e}`}>{e}</a>.
   </p>
+  {
+    identite.encadreGaranties.length ? (
+      <div class="encadre">{identite.encadreGaranties.map((p) => <p>{p}</p>)}</div>
+    ) : (
+      <p>
+        <strong class="manquant">[COLLER ICI L’ENCADRÉ OFFICIEL DE L’ARTICLE D. 211-3 DU CODE DE LA CONSOMMATION]</strong>
+      </p>
+    )
+  }
+
+  <h2>11. Données personnelles</h2>
+  <p>
+    Les données du Client, dont son CV, servent à exécuter la commande. Les détails et les droits du Client figurent dans la
+    <a href="/confidentialite">politique de confidentialité</a> du site.
+  </p>
+
+  <h2>12. Client mineur</h2>
+  <p>
+    La commande pour un mineur est passée et payée par un parent ou un représentant légal, qui accepte les présentes
+    conditions.
+  </p>
+
+  <h2>13. Réclamations et médiation</h2>
+  <p>
+    Toute réclamation est adressée d’abord à <a href={`mailto:${e}`}>{e}</a>. Sans solution amiable, le Client peut saisir
+    gratuitement le médiateur de la consommation, dans l’année suivant sa réclamation écrite :
+    <strong><Champ valeur={identite.mediateur} libelle="NOM, ADRESSE ET SITE DU MÉDIATEUR" /></strong>.
+  </p>
+
+  <h2>14. Droit applicable</h2>
+  <p>
+    Le droit français s’applique. À défaut de solution amiable, le litige relève des tribunaux compétents selon les règles de
+    droit commun.
+  </p>
+  <h2 id="formulaire">Formulaire de rétractation</h2>
+  <div class="encadre">
+    <p>(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)</p>
+    <p>
+      À l’attention de {identite.nom} EI, {identite.nomCommercial}, <Champ valeur={identite.adresse} libelle="ADRESSE DE DOMICILIATION" />,
+      {e} :
+    </p>
+    <p>
+      Je vous notifie par la présente ma rétractation du contrat portant sur la prestation de services ou le contenu numérique
+      ci-dessous :
+    </p>
+    <ul>
+      <li>Offre commandée :</li>
+      <li>Commandée le :</li>
+      <li>Nom du consommateur :</li>
+      <li>Adresse du consommateur :</li>
+      <li>Signature du consommateur (uniquement si ce formulaire est envoyé sur papier) :</li>
+      <li>Date :</li>
+    </ul>
+  </div>
+
 </PageTexte>

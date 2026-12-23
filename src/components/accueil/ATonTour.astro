@@ -1,0 +1,65 @@
+---
+/** « À toi de jouer. », avec la petite photo. */
+import { Picture } from 'astro:assets';
+import sourire from '../../assets/nahum-sourire.jpg';
+import Fleche from '../Fleche.astro';
+import { contact } from '../../config/reglages';
+---
+
+<section id="suite" class="suite">
+  <div class="conteneur interieur">
+    <Picture class="photo" pictureAttributes={{ class: 'rv cadre' }} src={sourire} alt="Nahum souriant" width={150} height={150} densities={[1, 2]} formats={['avif', 'webp']} />
+    <div class="texte">
+      <h2 class="rv titre-section grand">À toi de jouer.</h2>
+      <p class="rv">
+        Regarde d’abord ce qui te bloque, ou <a href={`mailto:${contact.email}`}>écris-moi</a> si tu as une question.
+      </p>
+      <a class="bt bt-blanc" href="#diagnostic">Voir ce qui me bloque<Fleche /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .suite {
+    background: var(--accent);
+    color: #fff;
+    overflow: clip;
+  }
+  .interieur {
+    padding-top: var(--marge-section);
+    padding-bottom: var(--marge-section);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px 48px;
+  }
+  .interieur > :global(.cadre) {
+    flex: none;
+    display: block;
+  }
+  .interieur :global(.photo) {
+    display: block;
+    object-fit: cover;
+    width: 150px;
+    height: 150px;
+    border-radius: 20px;
+    flex: none;
+  }
+  .texte {
+    flex: 1 1 330px;
+    min-width: 0;
+  }
+  .grand {
+    font-size: clamp(38px, 5vw, 70px);
+  }
+  p {
+    margin: 22px 0 32px;
+    font-size: 19px;
+    line-height: 1.55;
+    max-width: 460px;
+  }
+  p a {
+    color: #fff;
+    font-weight: 600;
+  }
+</style>

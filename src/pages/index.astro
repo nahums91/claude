@@ -1,61 +1,44 @@
 ---
 /**
- * Page d'accueil : le tunnel complet, du hero à l'appel à l'action final.
- * Chaque section est un composant dans src/components/accueil/.
+ * Page d'accueil, dans l'ordre de la maquette.
+ * Les textes modifiables, les prix et les listes sont dans src/config/reglages.ts.
  */
 import Base from '../layouts/Base.astro';
-import Hero from '../components/accueil/Hero.astro';
-import Defilant from '../components/accueil/Defilant.astro';
-import Profil from '../components/accueil/Profil.astro';
-import ChoixParcours from '../components/accueil/ChoixParcours.astro';
-import Etapes from '../components/accueil/Etapes.astro';
-import Formules from '../components/accueil/Formules.astro';
+import BandeauPromo from '../components/accueil/BandeauPromo.astro';
+import Intro from '../components/accueil/Intro.astro';
+import Entreprises from '../components/accueil/Entreprises.astro';
+import Diagnostic from '../components/accueil/Diagnostic.astro';
+import Methode from '../components/accueil/Methode.astro';
+import AvantApres from '../components/accueil/AvantApres.astro';
+import Parcours from '../components/accueil/Parcours.astro';
 import Temoignages from '../components/accueil/Temoignages.astro';
+import Formules from '../components/accueil/Formules.astro';
+import Simulateur from '../components/accueil/Simulateur.astro';
 import Ebook from '../components/accueil/Ebook.astro';
-import Faq from '../components/accueil/Faq.astro';
-import AppelFinal from '../components/accueil/AppelFinal.astro';
-import { site } from '../config/site';
-import { faqPrete, temoignagesPrets } from '../config/contenus';
-import { ebookPret } from '../config/offres';
-
-// Données structurées FAQPage : uniquement les questions déjà rédigées
-const questionsPretes = faqPrete;
-const jsonLd = questionsPretes.length
-  ? [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: questionsPretes.map((q) => ({
-          '@type': 'Question',
-          name: q.question,
-          acceptedAnswer: { '@type': 'Answer', text: q.reponse },
-        })),
-      },
-    ]
-  : [];
-
-// Numérotation des sections après les formules (01 à 05) : seules les
-// sections affichées reçoivent un numéro, pour éviter les trous.
-const optionnelles = [
-  ['temoignages', temoignagesPrets.length > 0],
-  ['ebook', ebookPret],
-  ['faq', faqPrete.length > 0],
-] as const;
-const numeros: Record<string, string> = {};
-let suivant = 6;
-for (const [nom, visible] of optionnelles) if (visible) numeros[nom] = String(suivant++).padStart(2, '0');
+import Etapes from '../components/accueil/Etapes.astro';
+import Questions from '../components/accueil/Questions.astro';
+import ATonTour from '../components/accueil/ATonTour.astro';
+import { organisation } from '../lib/donnees-structurees';
 ---
 
-<Base titre={site.nom} jsonLd={jsonLd}>
-  <Hero />
-  <Defilant />
-  <Profil />
-  <ChoixParcours />
+<Base
+  accueil
+  titre="Nahum.Apc · Décroche ton alternance, du CV à l’entretien"
+  description="Trouver ton alternance ne devrait pas dépendre de qui tu connais. Refonte du CV, de la lettre et du profil LinkedIn, préparation aux entretiens et suivi pendant tes recherches."
+  jsonld={[organisation()]}
+>
+  <BandeauPromo slot="avant-entete" />
+  <Intro />
+  <Entreprises />
+  <Diagnostic />
+  <Methode />
+  <AvantApres />
+  <Parcours />
+  <Temoignages />
+  <Formules />
+  <Simulateur />
+  <Ebook />
   <Etapes />
-  <Formules parcoursId="alternance" />
-  <Formules parcoursId="orientation" fondAlterne />
-  {temoignagesPrets.length > 0 && <Temoignages numero={numeros.temoignages} />}
-  {ebookPret && <Ebook numero={numeros.ebook} />}
-  {faqPrete.length > 0 && <Faq numero={numeros.faq} />}
-  <AppelFinal />
+  <Questions />
+  <ATonTour />
 </Base>
